@@ -1,0 +1,179 @@
+/* content/sidebar.css */
+
+#fitmate-sidebar {
+  position: fixed;
+  top: 0;
+  right: -320px;
+  width: 320px;
+  height: 100vh;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-left: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: -8px 0 32px rgba(0, 0, 0, 0.1);
+  z-index: 2147483647; /* Max z-index to stay above everything */
+  border-radius: 0;
+  transition: right 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  font-family: 'Outfit', -apple-system, sans-serif;
+  color: #1E293B;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#fitmate-sidebar.fitmate-open {
+  right: 0;
+}
+
+/* Header */
+.fitmate-header {
+  padding: 24px;
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.05), rgba(165, 180, 252, 0.15));
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+  position: relative;
+}
+
+.fitmate-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+  background: linear-gradient(135deg, #4F46E5, #3B82F6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fitmate-close {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: #94A3B8;
+  line-height: 1;
+  transition: color 0.3s;
+}
+
+.fitmate-close:hover {
+  color: #1E293B;
+}
+
+/* Content */
+.fitmate-content {
+  padding: 24px;
+  overflow-y: auto;
+  flex-grow: 1;
+}
+
+.fitmate-product-info {
+  font-size: 13px;
+  color: #64748B;
+  margin-bottom: 24px;
+  background: white;
+  padding: 12px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+}
+
+.fitmate-score {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(135deg, #1E293B, #0F172A);
+  color: white;
+  padding: 16px;
+  border-radius: 16px;
+  margin-bottom: 24px;
+}
+
+.fitmate-score-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #94A3B8;
+}
+
+.fitmate-score-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: #34D399;
+}
+
+/* Items */
+.fitmate-items-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #64748B;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.fitmate-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background: white;
+  border-radius: 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+  border: 1px solid rgba(0,0,0,0.02);
+  transition: transform 0.3s, box-shadow 0.3s;
+  cursor: pointer;
+}
+
+.fitmate-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+}
+
+.fitmate-item-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fitmate-item-type {
+  font-size: 12px;
+  color: #94A3B8;
+  font-weight: 600;
+}
+
+.fitmate-item-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1E293B;
+}
+
+.fitmate-item-price {
+  font-size: 14px;
+  font-weight: 700;
+  color: #4F46E5;
+}
+
+/* Toggle Button */
+#fitmate-toggle-btn {
+  position: fixed;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  background: linear-gradient(135deg, #4F46E5, #3B82F6);
+  color: white;
+  border: none;
+  padding: 16px 12px;
+  border-radius: 16px 0 0 16px;
+  cursor: pointer;
+  box-shadow: -4px 0 16px rgba(79, 70, 229, 0.3);
+  z-index: 2147483646;
+  font-size: 24px;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+#fitmate-toggle-btn:hover {
+  transform: translateY(-50%) scale(1.05);
+  box-shadow: -8px 0 24px rgba(79, 70, 229, 0.4);
+}

@@ -1,0 +1,25 @@
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE and Editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Extension packaging
+*.pem
+*.crx
+*.zip
+
+# Node/NPM (Not currently used, but good for future-proofing)
+node_modules/
+npm-debug.log
+yarn-error.log

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FitMate Settings</title>
+  <link rel="stylesheet" href="popup.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">
+        <span class="icon">👔</span> FitMate
+      </div>
+      <p class="subtitle">Personalize your AI stylist</p>
+    </header>
+
+    <main>
+      <form id="preferencesForm">
+        
+        <div class="form-group">
+          <label for="skinTone">Skin Tone</label>
+          <select id="skinTone" name="skinTone">
+            <option value="">(Optional) Select Skin Tone</option>
+            <option value="fair">Fair</option>
+            <option value="medium">Medium</option>
+            <option value="olive">Olive</option>
+            <option value="brown">Brown</option>
+            <option value="dark">Dark</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group half">
+            <label for="height">Height (cm)</label>
+            <input type="number" id="height" name="height" placeholder="175">
+          </div>
+          <div class="form-group half">
+            <label for="weight">Weight</label>
+            <div class="input-with-unit">
+              <input type="number" id="weight" name="weight" placeholder="70">
+              <select id="weightUnit" name="weightUnit">
+                <option value="kg">kg</option>
+                <option value="lbs">lbs</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="style">Preferred Style</label>
+          <div class="radio-group">
+            <label class="radio-btn">
+              <input type="radio" name="style" value="casual" checked>
+              <span>Casual</span>
+            </label>
+            <label class="radio-btn">
+              <input type="radio" name="style" value="smart-casual">
+              <span>Smart Casual</span>
+            </label>
+            <label class="radio-btn">
+              <input type="radio" name="style" value="formal">
+              <span>Formal</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="budget">Budget Level</label>
+          <input type="range" id="budget" name="budget" min="1" max="3" value="2">
+          <div class="range-labels">
+            <span>$$</span>
+            <span>$$$</span>
+            <span>$$$$</span>
+          </div>
+        </div>
+
+        <button type="submit" class="save-btn" id="saveBtn">Save Preferences</button>
+        <div id="statusMessage" class="status-message hidden">Settings Saved!</div>
+      </form>
+    </main>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
