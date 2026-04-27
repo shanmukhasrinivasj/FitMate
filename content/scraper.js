@@ -22,6 +22,12 @@ window.FitMateScraper = {
 
     if (isAmazon) {
       details.isProductPage = url.includes('/dp/') || url.includes('/gp/product/');
+    } else if (url.includes('hm.com')) {
+      details.isProductPage = url.includes('/productpage.');
+    } else if (url.includes('zara.com')) {
+      details.isProductPage = url.includes('-p0') || url.includes('.html');
+    } else if (url.includes('myntra.com')) {
+      details.isProductPage = url.includes('/buy');
     } else {
       details.isProductPage = !!(details.title && details.price);
     }
@@ -29,17 +35,27 @@ window.FitMateScraper = {
   },
 
   getTitle: function() {
-    const amazonTitle = document.querySelector('#productTitle');
-    if (amazonTitle) return amazonTitle.innerText.trim();
+    // Try multiple title selectors for different sites
+    const selectors = [
+      '#productTitle', // Amazon
+      'h1', // Generic
+      '[data-testid="product-name"]', // H&M / Generic
+      '.product-name',
+      '.pdp-product-name',
+      'meta[property="og:title"]'
+    ];
 
-    // Amazon, Myntra, Zara, H&M commonly use h1 for product titles
-    const h1 = document.querySelector('h1');
-    if (h1) return h1.innerText.trim();
-    
-    const metaTitle = document.querySelector('meta[property="og:title"]');
-    if (metaTitle) return metaTitle.content;
+    for (let selector of selectors) {
+      if (selector.startsWith('meta')) {
+        const meta = document.querySelector(selector);
+        if (meta && meta.content) return meta.content.split('|')[0].split('-')[0].trim();
+      } else {
+        const el = document.querySelector(selector);
+        if (el && el.innerText.trim()) return el.innerText.trim();
+      }
+    }
 
-    return document.title;
+    return document.title.split('|')[0].split('-')[0].trim();
   },
 
   getPrice: function() {
@@ -48,7 +64,8 @@ window.FitMateScraper = {
       '#corePriceDisplay_desktop_feature_div .a-price .a-offscreen', // Amazon modern
       '.a-price .a-offscreen', // Amazon fallback
       '.price', '.product-price', '.pdp-price', // Generic
-      '[data-test="product-price"]',
+      '[data-test="product-price"]', '[data-testid="product-price"]',
+      '#product-price', '.price-value', '[itemprop="price"]', '#price',
       '.pdp-price strong' // Myntra
     ];
 
@@ -106,15 +123,24 @@ window.FitMateScraper = {
   },
 
   getCategory: function() {
-    const text = (this.getTitle() + ' ' + document.body.innerText.substring(0, 5000)).toLowerCase();
+    let text = this.getTitle().toLowerCase();
     
-    if (text.includes('shirt') && !text.includes('t-shirt') && !text.includes('tshirt') && !text.includes('sweatshirt')) return 'Shirt';
+    // Add breadcrumbs to help with categorization, avoid body text to prevent matching nav links
+    const breadcrumbs = document.querySelector('#wayfinding-breadcrumbs_container') || 
+                        document.querySelector('.breadcrumbs, .breadcrumb, [data-testid="breadcrumb"], nav[aria-label="Breadcrumb"], nav.breadcrumbs, [itemprop="breadcrumb"]');
+    if (breadcrumbs) {
+      text += ' ' + breadcrumbs.innerText.toLowerCase();
+    }
+    
     if (text.includes('t-shirt') || text.includes('tshirt')) return 'T-Shirt';
+    if (text.includes('shirt') || text.includes('top') || text.includes('blouse') || text.includes('polo')) return 'Shirt';
     if (text.includes('blazer') || text.includes('suit jacket')) return 'Blazer';
-    if (text.includes('sweater') || text.includes('hoodie') || text.includes('sweatshirt')) return 'Sweater';
+    if (text.includes('sweater') || text.includes('hoodie') || text.includes('sweatshirt') || text.includes('cardigan')) return 'Sweater';
     if (text.includes('jeans')) return 'Jeans';
-    if (text.includes('chino') || text.includes('trousers') || text.includes('pants')) return 'Pants';
+    if (text.includes('chino') || text.includes('trousers') || text.includes('pants') || text.includes('leggings') || text.includes('joggers') || text.includes('cargo')) return 'Pants';
     if (text.includes('shorts')) return 'Shorts';
+    if (text.includes('dress')) return 'Dress';
+    if (text.includes('skirt')) return 'Skirt';
     if (text.includes('watch')) return 'Watch';
     if (text.includes('belt')) return 'Belt';
     if (text.includes('shoes') || text.includes('sneakers') || text.includes('boots') || text.includes('loafers')) return 'Shoes';
@@ -141,15 +167,17 @@ window.FitMateScraper = {
   },
 
   getGender: function() {
-    const text = this.getTitle().toLowerCase();
+    let text = this.getTitle().toLowerCase();
+    
+    // Add breadcrumbs
+    const breadcrumbs = document.querySelector('#wayfinding-breadcrumbs_container') || 
+                        document.querySelector('.breadcrumbs, .breadcrumb, [data-testid="breadcrumb"], nav[aria-label="Breadcrumb"], nav.breadcrumbs');
+    if (breadcrumbs) {
+      text += ' ' + breadcrumbs.innerText.toLowerCase();
+    }
     
     if (text.includes("women") || text.includes("ladies") || text.match(/\bgirls?\b/)) return "Women's";
     if (text.match(/\bmen\'?s?\b/) || text.match(/\bboys?\b/)) return "Men's";
-
-    // Fallback to breadcrumbs or first chunk of page text
-    const bodyText = document.body.innerText.substring(0, 1500).toLowerCase();
-    if (bodyText.includes("women") || bodyText.includes("ladies")) return "Women's";
-    if (bodyText.match(/\bmen\'?s\b/)) return "Men's";
 
     return "";
   }

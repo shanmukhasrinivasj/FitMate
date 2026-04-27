@@ -71,16 +71,16 @@ window.FitMateRecommender = {
     let items = [];
     const cat = productData.category || '';
 
-    // Select Shirt (if not viewing a top)
-    if (!['Shirt', 'T-Shirt', 'Sweater', 'Blazer'].includes(cat)) {
+    // Select Shirt (if not viewing a top or dress)
+    if (!['Shirt', 'T-Shirt', 'Sweater', 'Blazer', 'Dress'].includes(cat)) {
       let suggestedShirt = rules.shirts ? rules.shirts[0] : this.fallbackRules.shirts[0];
       if (styleFactor === 'formal') suggestedShirt = rules.shirts?.find(s => s.includes('Oxford') || s.includes('Button-down')) || rules.shirts?.[0];
       if (styleFactor === 'casual') suggestedShirt = rules.shirts?.find(s => s.includes('T-Shirt') || s.includes('Polo')) || rules.shirts?.[0];
       items.push({ type: 'Shirt', name: suggestedShirt, mockPrice: this.getMockPrice(userPrefs.budget, 'Shirt') });
     }
 
-    // Select Pants (if not viewing bottoms)
-    if (!['Pants', 'Jeans', 'Shorts'].includes(cat)) {
+    // Select Pants (if not viewing bottoms or dress)
+    if (!['Pants', 'Jeans', 'Shorts', 'Dress'].includes(cat)) {
       let suggestedPants = rules.pants[0];
       if (styleFactor === 'formal') suggestedPants = rules.pants.find(p => p.includes('Trousers') || p.includes('Slacks')) || rules.pants[0];
       if (styleFactor === 'casual') suggestedPants = rules.pants.find(p => p.includes('Jeans') || p.includes('Chinos')) || rules.pants[0];

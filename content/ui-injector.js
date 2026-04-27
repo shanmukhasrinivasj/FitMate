@@ -9,7 +9,7 @@
     const productData = overrideData || window.FitMateScraper.scrapeProductDetails();
     lastScrapedString = JSON.stringify(productData);
     
-    if (!productData.isProductPage) {
+    if (!productData.isProductPage || !productData.category) {
       if (attempts < 5) {
         setTimeout(tryInject, 1500); // Try again up to 7.5 seconds for slow Amazon pages
       } else {
@@ -66,9 +66,30 @@
             
             ${recommendations.items.map(item => {
               const queryPrefix = dataToUse.gender ? dataToUse.gender + ' ' : '';
-              const searchQuery = encodeURIComponent(queryPrefix + item.name);
+              const rawQuery = queryPrefix + item.name;
+              const searchQuery = encodeURIComponent(rawQuery);
+              
+              // Determine platform-specific search URL
+              const hostname = window.location.hostname;
+              let searchUrl = `https://www.amazon.com/s?k=${searchQuery}`; // Default
+              
+              if (hostname.includes('amazon')) {
+                searchUrl = `https://${hostname}/s?k=${searchQuery}`;
+              } else if (hostname.includes('hm.com')) {
+                // Try to preserve region if possible, else default to en_us
+                const regionMatch = window.location.href.match(/hm\.com\/([a-z]{2}_[a-z]{2})\//);
+                const region = regionMatch ? regionMatch[1] : 'en_us';
+                searchUrl = `https://www2.hm.com/${region}/search-results.html?q=${searchQuery}`;
+              } else if (hostname.includes('zara.com')) {
+                const langMatch = window.location.href.match(/zara\.com\/([a-z]{2}\/[a-z]{2})\//);
+                const lang = langMatch ? langMatch[1] : 'us/en';
+                searchUrl = `https://www.zara.com/${lang}/search?searchTerm=${searchQuery}`;
+              } else if (hostname.includes('myntra.com')) {
+                searchUrl = `https://www.myntra.com/${rawQuery.replace(/\s+/g, '-')}`;
+              }
+
               return `
-              <a href="https://www.amazon.com/s?k=${searchQuery}" target="_blank" class="fitmate-item" style="text-decoration: none;">
+              <a href="${searchUrl}" target="_blank" class="fitmate-item" style="text-decoration: none;">
                 <div class="fitmate-item-left">
                   <span class="fitmate-item-type">${item.type}</span>
                   <span class="fitmate-item-name">${item.name}</span>
@@ -143,7 +164,7 @@
     const newData = window.FitMateScraper.scrapeProductDetails();
     const isUrlChange = currentUrl !== location.href;
     
-    if (isUrlChange && !newData.isProductPage) {
+    if (isUrlChange && (!newData.isProductPage || !newData.category)) {
       currentUrl = location.href;
       // Clean up UI immediately on navigation to non-product pages
       const existingSidebar = document.getElementById('fitmate-sidebar');
@@ -156,7 +177,7 @@
       return;
     }
 
-    if (newData.isProductPage) {
+    if (newData.isProductPage && newData.category) {
       currentUrl = location.href;
       const newDataString = JSON.stringify(newData);
       
